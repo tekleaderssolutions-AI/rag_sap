@@ -4,6 +4,7 @@ Enhanced with Fuzzy Matching, Verification, and Deterministic Caching
 """
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from fastapi.middleware.cors import CORSMiddleware
 from query_engine import SAPQueryEngine, FuzzyColumnMatcher
@@ -335,7 +336,7 @@ if __name__ == "__main__":
     uvicorn.run(
         app, 
         host="127.0.0.1",  # Change to "0.0.0.0" for cloud deployment
-        port=8000, 
+        port=8005, 
         log_level="info",
         reload=False  # Set to True for development
     )

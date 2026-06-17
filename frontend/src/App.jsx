@@ -11,7 +11,7 @@ import {
 } from 'recharts';
 
 // IMPORTANT: Update this URL whenever your ngrok session restarts in Colab
-const BASE_URL = 'https://excellently-unstaunchable-fabiola.ngrok-free.dev';
+const BASE_URL = 'http://127.0.0.1:8005';
 
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d'];
 
@@ -250,7 +250,7 @@ const App = () => {
                                             {m.role === 'ai' ? 'SAP Assistant' : 'Finance Manager'}
                                         </div>
                                         <div style={{ fontSize: '15px', color: '#fff' }}>{m.content}</div>
-                                        {m.data && (
+                                        {m.data && m.data.length > 0 && (
                                             <div style={{ marginTop: '16px' }}>
                                                 {/* Simple Table for Chat to avoid clutter */}
                                                 <div style={{ overflowX: 'auto', background: 'rgba(255,255,255,0.02)', borderRadius: '12px', padding: '10px' }}>
@@ -261,7 +261,7 @@ const App = () => {
                                                             </tr>
                                                         </thead>
                                                         <tbody>
-                                                            {m.data.slice(0, 5).map((r, idx) => (
+                                                            {m.data.slice(0, 20).map((r, idx) => (
                                                                 <tr key={idx} style={{ borderBottom: '1px solid #1e293b' }}>
                                                                     {Object.values(r).map((v, c) => <td key={c} style={{ padding: '8px', color: '#e2e8f0' }}>{v}</td>)}
                                                                 </tr>

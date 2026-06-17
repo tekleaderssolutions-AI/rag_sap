@@ -3,10 +3,14 @@ import requests
 import json
 import os
 import re
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Model Configuration
-OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
-MODEL_NAME = "qwen2.5:7b"
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+OPENAI_URL = "https://api.openai.com/v1/chat/completions"
+MODEL_NAME = "gpt-4o"
 
 # ==========================================
 # FULL ENTERPRISE SYSTEM PROMPT v2
@@ -440,14 +444,18 @@ class SAPQueryEngine:
         
         payload = {
             "model": MODEL_NAME,
-            "prompt": prompt,
-            "stream": False,
-            "options": {"temperature": 0}  # Deterministic
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0
+        }
+        
+        headers = {
+            "Authorization": f"Bearer {OPENAI_API_KEY}",
+            "Content-Type": "application/json"
         }
         
         try:
-            response = requests.post(OLLAMA_URL, json=payload, timeout=600)
-            sql = response.json().get("response", "").strip()
+            response = requests.post(OPENAI_URL, json=payload, headers=headers, timeout=600)
+            sql = response.json().get("choices", [{}])[0].get("message", {}).get("content", "").strip()
             
             # Clean up markdown artifacts
             sql = sql.replace('```sql', '').replace('```', '').strip()
@@ -556,14 +564,18 @@ Explanation:
         
         payload = {
             "model": MODEL_NAME,
-            "prompt": explanation_prompt,
-            "stream": False,
-            "options": {"temperature": 0}
+            "messages": [{"role": "user", "content": explanation_prompt}],
+            "temperature": 0
+        }
+        
+        headers = {
+            "Authorization": f"Bearer {OPENAI_API_KEY}",
+            "Content-Type": "application/json"
         }
         
         try:
-            response = requests.post(OLLAMA_URL, json=payload, timeout=600)
-            return response.json().get("response", "").strip()
+            response = requests.post(OPENAI_URL, json=payload, headers=headers, timeout=600)
+            return response.json().get("choices", [{}])[0].get("message", {}).get("content", "").strip()
         except Exception as e:
             print(f"❌ LLM Explanation Error: {str(e)}")
             return "Data retrieved successfully, but analysis failed."
